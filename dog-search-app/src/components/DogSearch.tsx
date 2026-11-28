@@ -8,7 +8,7 @@ import { LoginRequiredToast } from './LoginRequiredToast';
 import Navbar from './Nabar';
 import { getFavorites, toggleFavorite, type FavoriteDog } from '@/src/app/actions/favorites';
 import { fetchBreedDetails, fetchBreedMap, isStockDogImage, type BreedDetails } from '@/src/lib/dogApi';
-import { glass, glassSoft, glassStrong } from '@/src/theme/theme';
+import { GLASS_HOVER_BG, glass, glassSoft, glassStrong } from '@/src/theme/theme';
 
 export const DogSearch: React.FC = () => {
   const [allBreeds, setAllBreeds] = useState<string[]>([]);
@@ -114,8 +114,8 @@ export const DogSearch: React.FC = () => {
           pr: 0.5,
           transition: 'box-shadow 0.2s, background-color 0.2s',
           '&:focus-within': {
-            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-            boxShadow: (t) => `0 0 0 3px ${t.palette.primary.main}33`,
+            backgroundColor: GLASS_HOVER_BG,
+            boxShadow: (t) => `0 0 0 3px ${t.alpha(t.vars!.palette.primary.main, 0.2)}`,
           },
         }}
       >
@@ -203,8 +203,8 @@ export const DogSearch: React.FC = () => {
                 color: 'text.primary',
                 px: 2.5,
                 transition: 'background-color 0.2s, box-shadow 0.2s',
-                '&:hover': { ...glass, backgroundColor: 'rgba(255, 255, 255, 0.65)' },
-                '&:focus-visible': { boxShadow: (t) => `0 0 0 3px ${t.palette.primary.main}33` },
+                '&:hover': { ...glass, backgroundColor: GLASS_HOVER_BG },
+                '&:focus-visible': { boxShadow: (t) => `0 0 0 3px ${t.alpha(t.vars!.palette.primary.main, 0.2)}` },
               }}
             >
               Clear Search

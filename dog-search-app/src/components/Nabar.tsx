@@ -1,10 +1,28 @@
 "use client";
 import { useState } from 'react';
-import { AppBar, Toolbar, Box, Button, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import {
+  AppBar,
+  Toolbar,
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  IconButton,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import LightModeIcon from '@mui/icons-material/LightModeOutlined';
+import DarkModeIcon from '@mui/icons-material/DarkModeOutlined';
+import { glassSoft } from '@/src/theme/theme';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AuthButton from './AuthButton';
@@ -23,6 +41,9 @@ const MENU_LINKS = [
 export default function ButtonAppBar({ search }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  // mode is undefined until mounted; "system" follows the OS setting.
+  const { mode, systemMode, setMode } = useColorScheme();
+  const activeMode = mode === 'system' ? systemMode : mode;
 
   return (
     <>
@@ -56,7 +77,7 @@ export default function ButtonAppBar({ search }: NavbarProps) {
               flexShrink: 0,
               minWidth: 0,
               '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } },
-              ...(pathname === '/dog-chat' && { bgcolor: (t) => alpha(t.palette.primary.main, 0.12) }),
+              ...(pathname === '/dog-chat' && { bgcolor: (t) => t.alpha(t.vars!.palette.primary.main, 0.12) }),
             }}
           >
             <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Chat</Box>
@@ -71,7 +92,7 @@ export default function ButtonAppBar({ search }: NavbarProps) {
         onClose={() => setMenuOpen(false)}
         slotProps={{
           paper: { sx: { width: 260, p: 1.5 } },
-          backdrop: { sx: (t) => ({ backgroundColor: alpha(t.palette.text.primary, 0.18), backdropFilter: 'blur(3px)' }) },
+          backdrop: { sx: { backgroundColor: 'rgba(10, 25, 15, 0.25)', backdropFilter: 'blur(3px)' } },
         }}
       >
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -95,6 +116,47 @@ export default function ButtonAppBar({ search }: NavbarProps) {
             </ListItemButton>
           ))}
         </List>
+
+        <Divider sx={{ my: 1.5 }} />
+        <Typography variant="overline" color="text.secondary" sx={{ px: 1 }}>
+          Theme
+        </Typography>
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          size="small"
+          aria-label="Color theme"
+          value={activeMode ?? null}
+          onChange={(_e, value: 'light' | 'dark' | null) => {
+            if (value) setMode(value);
+          }}
+          sx={{
+            ...glassSoft,
+            mt: 0.5,
+            p: 0.5,
+            gap: 0.5,
+            borderRadius: 999,
+            '& .MuiToggleButton-root': {
+              border: 'none',
+              borderRadius: '999px !important',
+              gap: 0.75,
+              textTransform: 'none',
+              fontWeight: 600,
+            },
+            '& .MuiToggleButton-root.Mui-selected': {
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              '&:hover': { bgcolor: 'primary.main' },
+            },
+          }}
+        >
+          <ToggleButton value="light">
+            <LightModeIcon fontSize="small" /> Light
+          </ToggleButton>
+          <ToggleButton value="dark">
+            <DarkModeIcon fontSize="small" /> Dark
+          </ToggleButton>
+        </ToggleButtonGroup>
       </Drawer>
     </>
   );
