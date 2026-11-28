@@ -4,7 +4,7 @@ import { Box, Card, CardHeader, CardContent, Checkbox, Divider, IconButton, Typo
 import { FavoriteBorder, Favorite } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import { randomStockDogImage, STOCK_DOG_IMAGES, type DogAttributes } from "@/src/lib/dogApi";
+import { isStockDogImage, randomStockDogImage, type DogAttributes } from "@/src/lib/dogApi";
 import { glassSoft } from "@/src/theme/theme";
 
 interface BreedCardProps {
@@ -14,6 +14,8 @@ interface BreedCardProps {
   isFavorite: boolean;
   favoriteDisabled?: boolean;
   onToggleFavorite: (imageShowing: string | null) => void;
+  // Called when a photo fails to load and is swapped for a placeholder.
+  onPhotoUnavailable?: () => void;
 }
 
 const HEART = "#e0435a";
@@ -27,6 +29,7 @@ export const BreedCard: React.FC<BreedCardProps> = ({
   isFavorite,
   favoriteDisabled,
   onToggleFavorite,
+  onPhotoUnavailable,
 }) => {
   const [imageIndex, setImageIndex] = useState(0);
   const image = images[imageIndex] ?? null;
@@ -70,8 +73,9 @@ export const BreedCard: React.FC<BreedCardProps> = ({
               onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                 const img = e.currentTarget;
                 // Only swap once, so a broken placeholder can't loop onError forever.
-                if (STOCK_DOG_IMAGES.some((stock) => img.src.endsWith(stock))) return;
+                if (isStockDogImage(img.src)) return;
                 img.src = randomStockDogImage();
+                onPhotoUnavailable?.();
               }}
               // "contain" shows the whole photo (no cropped heads); the soft glass
               // background fills the space around photos that don't match the box shape.

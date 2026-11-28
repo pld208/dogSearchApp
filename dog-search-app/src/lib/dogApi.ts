@@ -4,6 +4,11 @@
 
 export const STOCK_DOG_IMAGES = ["/dog-placeholder1.svg", "/dog-placeholder2.svg", "/dog-placeholder3.svg", "/dog-placeholder4.svg"];
 
+// True if the src (relative or absolute URL) is one of the placeholder images.
+export function isStockDogImage(src: string): boolean {
+  return STOCK_DOG_IMAGES.some((stock) => src.endsWith(stock));
+}
+
 // Picks one of the placeholder images at random.
 export function randomStockDogImage(): string {
   return STOCK_DOG_IMAGES[Math.floor(Math.random() * STOCK_DOG_IMAGES.length)];
