@@ -51,7 +51,7 @@ export const Favorites: React.FC = () => {
   const handleRemove = async (breed: string) => {
     setSaving(true);
     try {
-      setFavorites(await toggleFavorite(breed, null));
+      setFavorites((await toggleFavorite(breed, null)).favorites);
     } catch (err) {
       console.error("Could not remove favorite:", err);
       setError("Could not remove that favorite. Please try again.");

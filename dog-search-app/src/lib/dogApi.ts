@@ -2,7 +2,17 @@
 //   - Dog CEO (https://dog.ceo) for breed list + photos
 //   - Dog API (https://dogapi.dog) for breed facts
 
-export const STOCK_DOG_IMAGE = "/dog-placeholder.svg";
+export const STOCK_DOG_IMAGES = ["/dog-placeholder1.svg", "/dog-placeholder2.svg", "/dog-placeholder3.svg", "/dog-placeholder4.svg"];
+
+// True if the src (relative or absolute URL) is one of the placeholder images.
+export function isStockDogImage(src: string): boolean {
+  return STOCK_DOG_IMAGES.some((stock) => src.endsWith(stock));
+}
+
+// Picks one of the placeholder images at random.
+export function randomStockDogImage(): string {
+  return STOCK_DOG_IMAGES[Math.floor(Math.random() * STOCK_DOG_IMAGES.length)];
+}
 
 interface DogCeoResponse {
   message: Record<string, string[]>;
@@ -142,5 +152,5 @@ export async function fetchBreedDetails(breedName: string): Promise<BreedDetails
     .catch(() => null);
 
   const [images, attributes] = await Promise.all([imagesPromise, attributesPromise]);
-  return { images: images.length > 0 ? images : [STOCK_DOG_IMAGE], attributes };
+  return { images: images.length > 0 ? images : [randomStockDogImage()], attributes };
 }

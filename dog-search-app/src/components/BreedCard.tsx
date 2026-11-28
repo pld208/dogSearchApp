@@ -4,8 +4,8 @@ import { Box, Card, CardHeader, CardContent, Checkbox, Divider, IconButton, Typo
 import { FavoriteBorder, Favorite } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import { STOCK_DOG_IMAGE, type DogAttributes } from "@/src/lib/dogApi";
-import { glassSoft } from "@/src/theme/theme";
+import { isStockDogImage, randomStockDogImage, type DogAttributes } from "@/src/lib/dogApi";
+import { glassSoft, HEART_COLOR } from "@/src/theme/theme";
 
 interface BreedCardProps {
   name: string;
@@ -14,9 +14,11 @@ interface BreedCardProps {
   isFavorite: boolean;
   favoriteDisabled?: boolean;
   onToggleFavorite: (imageShowing: string | null) => void;
+  // Called when a photo fails to load and is swapped for a placeholder.
+  onPhotoUnavailable?: () => void;
 }
 
-const HEART = "#e0435a";
+const HEART = HEART_COLOR;
 
 // One breed: name, photo carousel and facts, with a heart to (un)favorite it.
 // Used for search results and for each card on the favorites page.
@@ -27,6 +29,7 @@ export const BreedCard: React.FC<BreedCardProps> = ({
   isFavorite,
   favoriteDisabled,
   onToggleFavorite,
+  onPhotoUnavailable,
 }) => {
   const [imageIndex, setImageIndex] = useState(0);
   const image = images[imageIndex] ?? null;
@@ -67,8 +70,23 @@ export const BreedCard: React.FC<BreedCardProps> = ({
               component="img"
               src={image}
               alt={name}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.src = STOCK_DOG_IMAGE; }}
-              sx={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 3, display: "block" }}
+              onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                const img = e.currentTarget;
+                // Only swap once, so a broken placeholder can't loop onError forever.
+                if (isStockDogImage(img.src)) return;
+                img.src = randomStockDogImage();
+                onPhotoUnavailable?.();
+              }}
+              // "contain" shows the whole photo (no cropped heads); the soft glass
+              // background fills the space around photos that don't match the box shape.
+              sx={{
+                ...glassSoft,
+                width: "100%",
+                height: 260,
+                objectFit: "contain",
+                borderRadius: 3,
+                display: "block",
+              }}
             />
             {images.length > 1 && (
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, mt: 1 }}>

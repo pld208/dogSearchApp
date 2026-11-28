@@ -1,12 +1,14 @@
 "use client";
-import React, { useState, useEffect, ChangeEvent } from "react";
-import { Alert, Box, CircularProgress, IconButton, InputBase, List, ListItemButton, Paper, Typography } from '@mui/material';
+import React, { useState, useEffect, useRef, ChangeEvent } from "react";
+import { Alert, Box, Button, CircularProgress, IconButton, InputBase, List, ListItemButton, Paper, Typography } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import ClearIcon from '@mui/icons-material/Clear';
 import { BreedCard } from './BreedCard';
+import { LoginRequiredToast } from './LoginRequiredToast';
 import Navbar from './Nabar';
 import { getFavorites, toggleFavorite, type FavoriteDog } from '@/src/app/actions/favorites';
-import { fetchBreedDetails, fetchBreedMap, type BreedDetails } from '@/src/lib/dogApi';
-import { glassSoft, glassStrong } from '@/src/theme/theme';
+import { fetchBreedDetails, fetchBreedMap, isStockDogImage, type BreedDetails } from '@/src/lib/dogApi';
+import { GLASS_HOVER_BG, glass, glassSoft, glassStrong, INPUT_BORDER } from '@/src/theme/theme';
 
 export const DogSearch: React.FC = () => {
   const [allBreeds, setAllBreeds] = useState<string[]>([]);
@@ -25,11 +27,17 @@ export const DogSearch: React.FC = () => {
   const [searchId, setSearchId] = useState<number>(0);
   const cardBreedName = result?.attributes?.name ?? searchedBreed;
   const [loading, setLoading] = useState<boolean>(false);
+  // True once the card had to show a placeholder because a photo failed to load.
+  const [photoFailed, setPhotoFailed] = useState<boolean>(false);
+  // Offer "Clear Search" whenever the card is showing a "photo unavailable" placeholder.
+  const showClearSearch = !!result && (photoFailed || result.images.every(isStockDogImage));
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Favorites are saved in Postgres (Supabase) through server actions.
   const [favorites, setFavorites] = useState<FavoriteDog[]>([]);
   const [savingFavorite, setSavingFavorite] = useState<boolean>(false);
+  const [showLoginToast, setShowLoginToast] = useState<boolean>(false);
 
   useEffect(() => {
     getFavorites()
@@ -40,7 +48,9 @@ export const DogSearch: React.FC = () => {
   const handleToggleFavorite = async (breed: string, imageUrl: string | null) => {
     setSavingFavorite(true);
     try {
-      setFavorites(await toggleFavorite(breed, imageUrl));
+      const { favorites, loginRequired } = await toggleFavorite(breed, imageUrl);
+      setFavorites(favorites);
+      if (loginRequired) setShowLoginToast(true);
     } catch (err) {
       console.error('Could not save favorite:', err);
       setError('Could not save your favorite. Please try again.');
@@ -72,11 +82,23 @@ export const DogSearch: React.FC = () => {
     setError(null);
     setShowBreedSuggestions(false);
     setResult(null);
+    setPhotoFailed(false);
 
     const details = await fetchBreedDetails(breedName);
     setResult(details);
     setSearchId((id) => id + 1);
     setLoading(false);
+  };
+
+  // Remove the card and empty the search bar so the user can try another breed.
+  const clearSearch = () => {
+    setSearchTerm('');
+    setSearchedBreed('');
+    setResult(null);
+    setError(null);
+    setPhotoFailed(false);
+    setShowBreedSuggestions(false);
+    searchInputRef.current?.focus();
   };
 
   // Rendered inside the navbar; all search state stays in this component.
@@ -85,6 +107,7 @@ export const DogSearch: React.FC = () => {
       <Box
         sx={{
           ...glassSoft,
+          border: INPUT_BORDER,
           display: 'flex',
           alignItems: 'center',
           borderRadius: 999,
@@ -92,8 +115,10 @@ export const DogSearch: React.FC = () => {
           pr: 0.5,
           transition: 'box-shadow 0.2s, background-color 0.2s',
           '&:focus-within': {
-            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-            boxShadow: (t) => `0 0 0 3px ${t.palette.primary.main}33`,
+            backgroundColor: GLASS_HOVER_BG,
+            outline: '2px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: 2,
           },
         }}
       >
@@ -109,6 +134,7 @@ export const DogSearch: React.FC = () => {
             if (e.key === 'Enter') handleSearch(searchTerm);
             if (e.key === 'Escape') setShowBreedSuggestions(false);
           }}
+          inputRef={searchInputRef}
           slotProps={{ input: { 'aria-label': 'Search dog breeds' } }}
           sx={{ py: 0.75, fontSize: 15 }}
         />
@@ -164,11 +190,27 @@ export const DogSearch: React.FC = () => {
           <Box sx={{ textAlign: 'center', mt: 6, color: 'text.secondary' }}>
             <Typography sx={{ fontSize: 48, lineHeight: 1 }} aria-hidden="true">🐾</Typography>
             <Typography variant="h5" sx={{ mt: 2, color: "text.primary" }}>
-              Find your next best friend
-            </Typography>
-            <Typography sx={{ mt: 1 }}>
               Search any breed above to see photos and facts.
             </Typography>
+          </Box>
+        )}
+
+        {!loading && showClearSearch && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+            <Button
+              startIcon={<ClearIcon />}
+              onClick={clearSearch}
+              // Frosted glass pill to match the navbar and cards
+              sx={{
+                ...glass,
+                color: 'text.primary',
+                px: 2.5,
+                transition: 'background-color 0.2s, box-shadow 0.2s',
+                '&:hover': { ...glass, backgroundColor: GLASS_HOVER_BG },
+              }}
+            >
+              Clear Search
+            </Button>
           </Box>
         )}
 
@@ -181,9 +223,11 @@ export const DogSearch: React.FC = () => {
             isFavorite={favorites.some((f) => f.breed.toLowerCase() === cardBreedName.toLowerCase())}
             favoriteDisabled={savingFavorite}
             onToggleFavorite={(image) => handleToggleFavorite(cardBreedName, image)}
+            onPhotoUnavailable={() => setPhotoFailed(true)}
           />
         )}
       </Box>
+      <LoginRequiredToast open={showLoginToast} onClose={() => setShowLoginToast(false)} />
     </>
   );
 };
