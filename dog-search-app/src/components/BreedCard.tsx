@@ -4,7 +4,7 @@ import { Box, Card, CardHeader, CardContent, Checkbox, Divider, IconButton, Typo
 import { FavoriteBorder, Favorite } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import { STOCK_DOG_IMAGE, type DogAttributes } from "@/src/lib/dogApi";
+import { STOCK_DOG_IMAGES, type DogAttributes } from "@/src/lib/dogApi";
 import { glassSoft } from "@/src/theme/theme";
 
 interface BreedCardProps {
@@ -67,7 +67,7 @@ export const BreedCard: React.FC<BreedCardProps> = ({
               component="img"
               src={image}
               alt={name}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.src = STOCK_DOG_IMAGE; }}
+              onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.src = STOCK_DOG_IMAGES[0]; }}
               sx={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 3, display: "block" }}
             />
             {images.length > 1 && (
