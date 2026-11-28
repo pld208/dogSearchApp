@@ -4,7 +4,7 @@ import { Box, Card, CardHeader, CardContent, Checkbox, Divider, IconButton, Typo
 import { FavoriteBorder, Favorite } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import { STOCK_DOG_IMAGES, type DogAttributes } from "@/src/lib/dogApi";
+import { randomStockDogImage, STOCK_DOG_IMAGES, type DogAttributes } from "@/src/lib/dogApi";
 import { glassSoft } from "@/src/theme/theme";
 
 interface BreedCardProps {
@@ -67,7 +67,12 @@ export const BreedCard: React.FC<BreedCardProps> = ({
               component="img"
               src={image}
               alt={name}
-              onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.src = STOCK_DOG_IMAGES[0]; }}
+              onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                const img = e.currentTarget;
+                // Only swap once, so a broken placeholder can't loop onError forever.
+                if (STOCK_DOG_IMAGES.some((stock) => img.src.endsWith(stock))) return;
+                img.src = randomStockDogImage();
+              }}
               sx={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 3, display: "block" }}
             />
             {images.length > 1 && (
