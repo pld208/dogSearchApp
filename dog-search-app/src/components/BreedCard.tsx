@@ -73,7 +73,16 @@ export const BreedCard: React.FC<BreedCardProps> = ({
                 if (STOCK_DOG_IMAGES.some((stock) => img.src.endsWith(stock))) return;
                 img.src = randomStockDogImage();
               }}
-              sx={{ width: "100%", height: 260, objectFit: "cover", borderRadius: 3, display: "block" }}
+              // "contain" shows the whole photo (no cropped heads); the soft glass
+              // background fills the space around photos that don't match the box shape.
+              sx={{
+                ...glassSoft,
+                width: "100%",
+                height: 260,
+                objectFit: "contain",
+                borderRadius: 3,
+                display: "block",
+              }}
             />
             {images.length > 1 && (
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, mt: 1 }}>
