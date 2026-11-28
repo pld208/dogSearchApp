@@ -16,7 +16,7 @@ import {
 import SendIcon from '@mui/icons-material/Send';
 import PetsIcon from '@mui/icons-material/Pets';
 import PersonIcon from '@mui/icons-material/Person';
-import { glass, glassSoft } from '@/src/theme/theme';
+import { glass, glassSoft, INPUT_BORDER } from '@/src/theme/theme';
 import { DogBoneSpinner } from './DogBoneSpinner';
 import { Nunito } from 'next/font/google';
 
@@ -112,7 +112,15 @@ export const DogChat: React.FC = () => {
                 spacing={1}
                 sx={{ alignItems: 'flex-start' }}
               >
-                <Avatar sx={{ bgcolor: isUser ? 'secondary.main' : 'primary.main', width: 32, height: 32 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: isUser ? 'secondary.main' : 'primary.main',
+                    // contrastText keeps the icon >= 3:1 (dark on amber, etc.)
+                    color: isUser ? 'secondary.contrastText' : 'primary.contrastText',
+                    width: 32,
+                    height: 32,
+                  }}
+                >
                   {isUser ? <PersonIcon fontSize="small" /> : <PetsIcon fontSize="small" />}
                 </Avatar>
                 <Paper
@@ -181,8 +189,10 @@ export const DogChat: React.FC = () => {
             sx={{
               '& .MuiOutlinedInput-root': {
                 ...glass,
+                border: INPUT_BORDER,
                 borderRadius: 999,
                 '& fieldset': { border: 'none' },
+                '&.Mui-focused': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
               },
             }}
           />

@@ -35,6 +35,14 @@ export const glassSoft = {
 // Background for glass elements on hover or focus.
 export const GLASS_HOVER_BG = "var(--glass-hover-bg)";
 
+// Accessible (WCAG AA) colors that differ per color scheme:
+// heart icon (>= 3:1 on glass) and text-input borders (>= 3:1 against the glass around them).
+export const HEART_COLOR = "var(--heart)";
+export const INPUT_BORDER = "1px solid var(--input-border)";
+
+// 2px solid focus outline for keyboard users (>= 3:1 against every surface).
+const focusOutline = (color: string) => ({ outline: `2px solid ${color}`, outlineOffset: 2 });
+
 const RADIUS = 20;
 
 const lightGlassVars = {
@@ -45,6 +53,8 @@ const lightGlassVars = {
   "--glass-border": "rgba(255, 255, 255, 0.65)",
   "--glass-soft-border": "rgba(255, 255, 255, 0.7)",
   "--glass-shadow": `0 8px 32px ${alpha(GREEN, 0.14)}, inset 0 1px 0 rgba(255, 255, 255, 0.6)`,
+  "--heart": "#c92a45",
+  "--input-border": alpha(INK, 0.6),
 };
 
 const darkGlassVars = {
@@ -55,6 +65,8 @@ const darkGlassVars = {
   "--glass-border": "rgba(255, 255, 255, 0.12)",
   "--glass-soft-border": "rgba(255, 255, 255, 0.1)",
   "--glass-shadow": "0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+  "--heart": "#f0607a",
+  "--input-border": alpha(MIST, 0.5),
 };
 
 const theme = createTheme({
@@ -66,7 +78,8 @@ const theme = createTheme({
       palette: {
         primary: { main: GREEN },
         secondary: { main: AMBER },
-        text: { primary: INK, secondary: alpha(INK, 0.68) },
+        // 75% keeps secondary text >= 4.5:1 even over the darkest background blob.
+        text: { primary: INK, secondary: alpha(INK, 0.75) },
         background: { default: "#e6f2e4" },
       },
     },
@@ -89,9 +102,11 @@ const theme = createTheme({
   },
   components: {
     MuiCssBaseline: {
-      styleOverrides: {
+      styleOverrides: (theme) => ({
         ":root": lightGlassVars,
         ".dark": darkGlassVars,
+        // Plain links (e.g. the logo) get the same keyboard focus outline as MUI buttons.
+        "a:focus-visible": focusOutline(theme.vars.palette.primary.main),
         body: {
           minHeight: "100vh",
           backgroundColor: "#e6f2e4",
@@ -116,6 +131,20 @@ const theme = createTheme({
             "linear-gradient(160deg, #0b1710 0%, #17140c 100%)",
           ].join(", "),
         },
+      }),
+    },
+    MuiButtonBase: {
+      styleOverrides: {
+        // Every button, icon button, chip, checkbox, menu item and toggle.
+        root: ({ theme }) => ({ "&.Mui-focusVisible": focusOutline(theme.vars.palette.primary.main) }),
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        // MUI fades placeholders to 42%, which fails contrast; use full secondary text instead.
+        input: ({ theme }) => ({
+          "&::placeholder": { color: theme.vars.palette.text.secondary, opacity: 1 },
+        }),
       },
     },
     MuiAppBar: {
@@ -154,7 +183,12 @@ const theme = createTheme({
       styleOverrides: {
         root: ({ theme }) => ({
           borderRadius: 12,
-          "&.Mui-selected": { backgroundColor: theme.alpha(theme.vars.palette.primary.main, 0.12) },
+          // The tint alone is too faint, so the current page also gets a solid bar and bold text.
+          "&.Mui-selected": {
+            backgroundColor: theme.alpha(theme.vars.palette.primary.main, 0.12),
+            boxShadow: `inset 4px 0 0 ${theme.vars.palette.primary.main}`,
+            "& .MuiListItemText-primary": { fontWeight: 800 },
+          },
           "&.Mui-selected:hover": { backgroundColor: theme.alpha(theme.vars.palette.primary.main, 0.18) },
         }),
       },

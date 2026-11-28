@@ -5,7 +5,7 @@ import { FavoriteBorder, Favorite } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import { isStockDogImage, randomStockDogImage, type DogAttributes } from "@/src/lib/dogApi";
-import { glassSoft } from "@/src/theme/theme";
+import { glassSoft, HEART_COLOR } from "@/src/theme/theme";
 
 interface BreedCardProps {
   name: string;
@@ -18,7 +18,7 @@ interface BreedCardProps {
   onPhotoUnavailable?: () => void;
 }
 
-const HEART = "#e0435a";
+const HEART = HEART_COLOR;
 
 // One breed: name, photo carousel and facts, with a heart to (un)favorite it.
 // Used for search results and for each card on the favorites page.
