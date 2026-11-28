@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/src/lib/prisma";
-import { getOrCreateUserId } from "@/src/lib/current-user";
+import { getOrCreateUserId, getSignedInUserId } from "@/src/lib/current-user";
 
 export type FavoriteDog = {
   breed: string;
@@ -25,12 +25,20 @@ export async function getFavorites(): Promise<FavoriteDog[]> {
   });
 }
 
+export type ToggleFavoriteResult = {
+  favorites: FavoriteDog[];
+  // True when a guest tried to add a favorite: saving requires logging in.
+  loginRequired: boolean;
+};
+
 // Adds the breed if it isn't a favorite yet, otherwise removes it.
+// Only signed-in users can add; guests can still remove favorites they
+// saved before login was required.
 // Returns the updated list so the UI can re-render from the source of truth.
 export async function toggleFavorite(
   breed: string,
   imageUrl: string | null
-): Promise<FavoriteDog[]> {
+): Promise<ToggleFavoriteResult> {
   const userId = await getOrCreateUserId();
   const name = cleanBreed(breed);
   const safeImage = imageUrl?.startsWith("https://") ? imageUrl : null;
@@ -39,6 +47,9 @@ export async function toggleFavorite(
     where: { userId, breed: name },
   });
   if (removed.count === 0) {
+    if (!(await getSignedInUserId())) {
+      return { favorites: await getFavorites(), loginRequired: true };
+    }
     await prisma.favorite.upsert({
       where: { userId_breed: { userId, breed: name } },
       create: { userId, breed: name, imageUrl: safeImage },
@@ -46,5 +57,5 @@ export async function toggleFavorite(
     });
   }
 
-  return getFavorites();
+  return { favorites: await getFavorites(), loginRequired: false };
 }

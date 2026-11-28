@@ -7,13 +7,18 @@ export const GUEST_COOKIE = "doggo_user_id";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// The Supabase Auth id of the signed-in user, or null for guests.
+export async function getSignedInUserId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims?.sub ?? null;
+}
+
 // Signed-in users are identified by their Supabase Auth id. Everyone else
 // is a guest with an id in an httpOnly cookie. Only call this from Server
 // Actions or Route Handlers, because creating a guest sets a cookie.
 export async function getOrCreateUserId(): Promise<string> {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const authUserId = data?.claims?.sub;
+  const authUserId = await getSignedInUserId();
 
   if (authUserId) {
     await prisma.user.upsert({

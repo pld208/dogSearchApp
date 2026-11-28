@@ -3,6 +3,7 @@ import React, { useState, useEffect, ChangeEvent } from "react";
 import { Alert, Box, CircularProgress, IconButton, InputBase, List, ListItemButton, Paper, Typography } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import { BreedCard } from './BreedCard';
+import { LoginRequiredToast } from './LoginRequiredToast';
 import Navbar from './Nabar';
 import { getFavorites, toggleFavorite, type FavoriteDog } from '@/src/app/actions/favorites';
 import { fetchBreedDetails, fetchBreedMap, type BreedDetails } from '@/src/lib/dogApi';
@@ -30,6 +31,7 @@ export const DogSearch: React.FC = () => {
   // Favorites are saved in Postgres (Supabase) through server actions.
   const [favorites, setFavorites] = useState<FavoriteDog[]>([]);
   const [savingFavorite, setSavingFavorite] = useState<boolean>(false);
+  const [showLoginToast, setShowLoginToast] = useState<boolean>(false);
 
   useEffect(() => {
     getFavorites()
@@ -40,7 +42,9 @@ export const DogSearch: React.FC = () => {
   const handleToggleFavorite = async (breed: string, imageUrl: string | null) => {
     setSavingFavorite(true);
     try {
-      setFavorites(await toggleFavorite(breed, imageUrl));
+      const { favorites, loginRequired } = await toggleFavorite(breed, imageUrl);
+      setFavorites(favorites);
+      if (loginRequired) setShowLoginToast(true);
     } catch (err) {
       console.error('Could not save favorite:', err);
       setError('Could not save your favorite. Please try again.');
@@ -164,9 +168,6 @@ export const DogSearch: React.FC = () => {
           <Box sx={{ textAlign: 'center', mt: 6, color: 'text.secondary' }}>
             <Typography sx={{ fontSize: 48, lineHeight: 1 }} aria-hidden="true">🐾</Typography>
             <Typography variant="h5" sx={{ mt: 2, color: "text.primary" }}>
-              Find your next best friend
-            </Typography>
-            <Typography sx={{ mt: 1 }}>
               Search any breed above to see photos and facts.
             </Typography>
           </Box>
@@ -184,6 +185,7 @@ export const DogSearch: React.FC = () => {
           />
         )}
       </Box>
+      <LoginRequiredToast open={showLoginToast} onClose={() => setShowLoginToast(false)} />
     </>
   );
 };
