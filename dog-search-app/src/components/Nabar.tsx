@@ -1,9 +1,10 @@
 "use client";
 import { useState } from 'react';
-import { AppBar, Toolbar, Box, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import { AppBar, Toolbar, Box, Button, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AuthButton from './AuthButton';
@@ -16,6 +17,7 @@ interface NavbarProps {
 const MENU_LINKS = [
   { href: '/', label: 'Search breeds', emoji: '🔍' },
   { href: '/favorites', label: 'Favorites', emoji: '🐶' },
+  { href: '/dog-chat', label: 'Chat', emoji: '💬' },
 ];
 
 export default function ButtonAppBar({ search }: NavbarProps) {
@@ -42,6 +44,23 @@ export default function ButtonAppBar({ search }: NavbarProps) {
           <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', justifyContent: 'center' }}>
             {search && <Box sx={{ width: '100%', maxWidth: 500 }}>{search}</Box>}
           </Box>
+          <Button
+            component={Link}
+            href="/dog-chat"
+            color="inherit"
+            startIcon={<ChatBubbleOutlineIcon />}
+            aria-label="Chat with Dog Buddy"
+            aria-current={pathname === '/dog-chat' ? 'page' : undefined}
+            // Icon only on phones so the navbar fits; highlighted while on the chat page
+            sx={{
+              flexShrink: 0,
+              minWidth: 0,
+              '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } },
+              ...(pathname === '/dog-chat' && { bgcolor: (t) => alpha(t.palette.primary.main, 0.12) }),
+            }}
+          >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Chat</Box>
+          </Button>
           <AuthButton />
         </Toolbar>
       </AppBar>
