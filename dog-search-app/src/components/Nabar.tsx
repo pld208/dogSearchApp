@@ -59,7 +59,20 @@ export default function ButtonAppBar({ search }: NavbarProps) {
             <MenuIcon />
           </IconButton>
           <Link href="/" style={{ display: 'flex' }}>
-            <Box component="img" sx={{ height: { xs: 32, sm: 40 } }} alt="Doggo Dictionary home" src="/logo.svg" />
+            {/* Both logos render; CSS shows the one matching the color scheme, so it's
+                correct on first paint (no flash before React knows the mode). */}
+            <Box
+              component="img"
+              alt="Doggo Dictionary home"
+              src="/logo.svg"
+              sx={(t) => ({ height: { xs: 32, sm: 40 }, ...t.applyStyles('dark', { display: 'none' }) })}
+            />
+            <Box
+              component="img"
+              alt="Doggo Dictionary home"
+              src="/logo-dark.svg"
+              sx={(t) => ({ height: { xs: 32, sm: 40 }, display: 'none', ...t.applyStyles('dark', { display: 'block' }) })}
+            />
           </Link>
 
           <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', justifyContent: 'center' }}>
