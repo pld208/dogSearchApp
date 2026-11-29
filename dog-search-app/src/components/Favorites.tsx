@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Alert, Box, CircularProgress, Pagination, Typography } from "@mui/material";
-import { getFavorites, toggleFavorite, type FavoriteDog } from "@/src/app/actions/favorites";
+import { Alert, Box, Button, CircularProgress, Pagination, Snackbar, Typography } from "@mui/material";
+import { getFavorites, removeFavorite, toggleFavorite, type FavoriteDog } from "@/src/app/actions/favorites";
 import { fetchBreedDetails, type BreedDetails } from "@/src/lib/dogApi";
 import { BreedCard } from "./BreedCard";
 
@@ -15,6 +15,8 @@ export const Favorites: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [details, setDetails] = useState<Record<string, BreedDetails>>({});
+  // The most recently deleted favorite, kept so it can be restored with Undo.
+  const [lastRemoved, setLastRemoved] = useState<FavoriteDog | null>(null);
 
   useEffect(() => {
     getFavorites()
@@ -48,13 +50,31 @@ export const Favorites: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the visible breeds change
   }, [visible.map((f) => f.breed).join("|")]);
 
-  const handleRemove = async (breed: string) => {
+  const handleRemove = async (fav: FavoriteDog) => {
     setSaving(true);
     try {
-      setFavorites((await toggleFavorite(breed, null)).favorites);
+      setFavorites(await removeFavorite(fav.breed));
+      setLastRemoved(fav);
     } catch (err) {
       console.error("Could not remove favorite:", err);
       setError("Could not remove that favorite. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUndo = async () => {
+    const fav = lastRemoved;
+    setLastRemoved(null);
+    if (!fav) return;
+    setSaving(true);
+    try {
+      const result = await toggleFavorite(fav.breed, fav.imageUrl);
+      setFavorites(result.favorites);
+      if (result.loginRequired) setError("Log in to restore that favorite.");
+    } catch (err) {
+      console.error("Could not restore favorite:", err);
+      setError("Could not restore that favorite. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -112,7 +132,8 @@ export const Favorites: React.FC = () => {
                   attributes={d.attributes}
                   isFavorite
                   favoriteDisabled={saving}
-                  onToggleFavorite={() => handleRemove(fav.breed)}
+                  onToggleFavorite={() => handleRemove(fav)}
+                  onDelete={() => handleRemove(fav)}
                 />
               ) : (
                 <Box key={fav.breed} sx={{ display: "flex", justifyContent: "center", py: 6 }}>
@@ -129,6 +150,18 @@ export const Favorites: React.FC = () => {
           )}
         </>
       )}
+
+      <Snackbar
+        open={lastRemoved !== null}
+        autoHideDuration={6000}
+        onClose={(_, reason) => reason !== "clickaway" && setLastRemoved(null)}
+        message={lastRemoved ? `Removed ${lastRemoved.breed} from favorites` : ""}
+        action={
+          <Button color="inherit" size="small" onClick={handleUndo}>
+            Undo
+          </Button>
+        }
+      />
     </Box>
   );
 };

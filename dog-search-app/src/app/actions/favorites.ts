@@ -59,3 +59,13 @@ export async function toggleFavorite(
 
   return { favorites: await getFavorites(), loginRequired: false };
 }
+
+// Removes the breed from the user's favorites. Unlike toggleFavorite this never
+// adds, so a double-click or a stale request can't bring a deleted card back.
+export async function removeFavorite(breed: string): Promise<FavoriteDog[]> {
+  const userId = await getOrCreateUserId();
+  await prisma.favorite.deleteMany({
+    where: { userId, breed: cleanBreed(breed) },
+  });
+  return getFavorites();
+}

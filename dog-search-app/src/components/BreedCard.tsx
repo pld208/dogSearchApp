@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Box, Card, CardHeader, CardContent, Checkbox, Divider, IconButton, Typography } from "@mui/material";
-import { FavoriteBorder, Favorite } from "@mui/icons-material";
+import { FavoriteBorder, Favorite, DeleteOutlined } from "@mui/icons-material";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import { isStockDogImage, randomStockDogImage, type DogAttributes } from "@/src/lib/dogApi";
@@ -14,6 +14,8 @@ interface BreedCardProps {
   isFavorite: boolean;
   favoriteDisabled?: boolean;
   onToggleFavorite: (imageShowing: string | null) => void;
+  // When set, a delete button is shown next to the heart (favorites page).
+  onDelete?: () => void;
   // Called when a photo fails to load and is swapped for a placeholder.
   onPhotoUnavailable?: () => void;
 }
@@ -29,6 +31,7 @@ export const BreedCard: React.FC<BreedCardProps> = ({
   isFavorite,
   favoriteDisabled,
   onToggleFavorite,
+  onDelete,
   onPhotoUnavailable,
 }) => {
   const [imageIndex, setImageIndex] = useState(0);
@@ -126,6 +129,13 @@ export const BreedCard: React.FC<BreedCardProps> = ({
             </Typography>
           )}
         </Box>
+        {onDelete && (
+          <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1, mb: -1, mr: -1 }}>
+            <IconButton aria-label={`Delete ${name} from favorites`} onClick={onDelete} disabled={favoriteDisabled}>
+              <DeleteOutlined />
+            </IconButton>
+          </Box>
+        )}
       </CardContent>
     </Card>
   );
