@@ -35,7 +35,6 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
@@ -44,7 +43,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "prisma": "^7.10.1",
-    "tailwindcss": "^4",
     "typescript": "^5"
   },
   "engines": {
