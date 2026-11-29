@@ -19,6 +19,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import { glass, glassSoft, INPUT_BORDER } from '@/src/theme/theme';
 import { DogBoneSpinner } from './DogBoneSpinner';
 import { Nunito } from 'next/font/google';
+import ReactMarkdown from 'react-markdown';
 
 const nunito = Nunito({ subsets: ['latin'] });
 
@@ -135,12 +136,31 @@ export const DogChat: React.FC = () => {
                     borderRadius: '16px',
                   }}
                 >
-                  <Typography variant="body1" sx={{
-                    whiteSpace: 'pre-wrap',
-                    fontFamily: nunito.style.fontFamily,
-                    }}>
-                    {text}
-                  </Typography>
+                  {isUser ? (
+                    <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', fontFamily: nunito.style.fontFamily }}>
+                      {text}
+                    </Typography>
+                  ) : (
+                    // The model answers in Markdown: render bullets, numbered steps and bold text.
+                    <Typography
+                      component="div"
+                      variant="body1"
+                      sx={{
+                        fontFamily: nunito.style.fontFamily,
+                        '& > :first-of-type': { mt: 0 },
+                        '& > :last-child': { mb: 0 },
+                        '& p': { my: 1 },
+                        '& ul, & ol': { my: 1, pl: 3 },
+                        '& li': { mb: 0.5 },
+                        '& li > p': { my: 0 },
+                        '& h1, & h2, & h3, & h4': { fontSize: '1.05rem', fontWeight: 700, mt: 1.5, mb: 0.5 },
+                        '& a': { color: 'primary.main' },
+                        '& code': { fontFamily: 'monospace', fontSize: '0.9em' },
+                      }}
+                    >
+                      <ReactMarkdown>{text}</ReactMarkdown>
+                    </Typography>
+                  )}
                 </Paper>
               </Stack>
             );

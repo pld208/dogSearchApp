@@ -12,6 +12,12 @@ export const maxDuration = 30;
 
 const MAX_HISTORY_MESSAGES = 12;
 
+// Lite models answer in ~1-3s. The newer full flash models (3.6-3.8) were
+// taking 20-90s+ to send a first word, or failing with 503 "high demand",
+// which also blew past maxDuration on Vercel.
+const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite';
+const IS_LITE = MODEL.includes('lite');
+
 const SYSTEM_PROMPT = `
 You are "Dog Buddy", a friendly and knowledgeable assistant that ONLY answers
 questions about dogs.
@@ -43,18 +49,16 @@ export async function POST(req: Request) {
   const recentMessages = messages.slice(-MAX_HISTORY_MESSAGES);
 
   const result = streamText({
-    model: google(process.env.GEMINI_MODEL ?? 'gemini-3.8-flash'),
+    model: google(MODEL),
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(recentMessages),
     // Cap answer length so replies finish quickly (and fit within maxDuration).
     maxOutputTokens: 1024,
-    providerOptions: {
-      google: {
-        // Gemini flash models "think" before answering by default, which delays
-        // the first token by several seconds. Dog FAQs don't need deep reasoning.
-        thinkingConfig: { thinkingLevel: 'low', includeThoughts: false },
-      },
-    },
+    // Full flash models "think" before answering by default, which delays the
+    // first token. Lite models skip thinking unless asked, so leave them alone.
+    providerOptions: IS_LITE
+      ? undefined
+      : { google: { thinkingConfig: { thinkingLevel: 'low', includeThoughts: false } } },
   });
 
   return createUIMessageStreamResponse({
